@@ -1,0 +1,23 @@
+services:
+  gazebo:
+    build: .
+    image: ros2-general-gazebo:jazzy
+    container_name: ros2_general_gazebo
+    network_mode: host
+    ipc: host
+    runtime: nvidia
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - __NV_PRIME_RENDER_OFFLOAD=1
+      - __GLX_VENDOR_LIBRARY_NAME=nvidia
+      # The repo is mounted read-write; don't leave root-owned __pycache__ in it.
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/ros2_general
+    stdin_open: true
+    tty: true
+    command: bash
