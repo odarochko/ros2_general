@@ -1,0 +1,13 @@
+# Extra robot models on top of the base image.
+# Build the base first:  docker build -t ros2-general-gazebo:jazzy .
+FROM ros2-general-gazebo:jazzy
+
+# turtlebot3_gazebo provides the model for robots/turtlebot3.sdf.
+# (husky and jackal come from Gazebo Fuel at runtime and need nothing here.)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ros-jazzy-turtlebot3-gazebo && \
+    rm -rf /var/lib/apt/lists/*
+
+# Lets Gazebo resolve model://turtlebot3_* URIs.
+ENV GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share/turtlebot3_gazebo/models

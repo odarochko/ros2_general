@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<!-- TurtleBot3 Burger: small 2-wheel diff drive, ~0.14 m. Model from the ros-jazzy-turtlebot3-gazebo
+     package (installed in the Dockerfile, which also puts its models on GZ_SIM_RESOURCE_PATH).
+     It brings its own DiffDrive plugin on cmd_vel / odom / tf. Its lidar and IMU are inactive: the
+     world does not load the Sensors system.
+     TF: odom -> base_footprint -->
+<sdf version="1.9">
+  <model name="turtlebot3">
+    <include merge="true">
+      <uri>model://turtlebot3_burger</uri>
+    </include>
+  </model>
+</sdf>

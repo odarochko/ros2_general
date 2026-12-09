@@ -1,7 +1,10 @@
 services:
   gazebo:
-    build: .
-    image: ros2-general-gazebo:jazzy
+    # Dockerfile.robots extends the base image (Dockerfile, tagged ros2-general-gazebo:jazzy).
+    build:
+      context: .
+      dockerfile: Dockerfile.robots
+    image: ros2-general-gazebo:robots
     container_name: ros2_general_gazebo
     network_mode: host
     ipc: host
@@ -18,6 +21,11 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - .:/ros2_general
+      # Robot models downloaded from Gazebo Fuel, kept when the container is recreated.
+      - gz_fuel_cache:/root/.gz/fuel
     stdin_open: true
     tty: true
     command: bash
+
+volumes:
+  gz_fuel_cache:
