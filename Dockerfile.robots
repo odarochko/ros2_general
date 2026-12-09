@@ -19,3 +19,10 @@ RUN apt-get update && \
       ros-jazzy-robot-localization \
       ros-jazzy-rtabmap-odom && \
     rm -rf /var/lib/apt/lists/*
+
+# SLAM (launch/slam.launch.py): slam_toolbox (lidar) and rtabmap (RGB-D camera).
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ros-jazzy-slam-toolbox \
+      ros-jazzy-rtabmap-slam && \
+    rm -rf /var/lib/apt/lists/*

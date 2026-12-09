@@ -5,7 +5,8 @@ Simple Gazebo simulation with ROS 2, in Docker: ROS 2 Jazzy + Gazebo Harmonic.
 The launch file spawns a robot (see [Robots](#robots)) into a world (see [Worlds](#worlds)).
 Every robot is driven by `/cmd_vel` and carries the same sensor kit, and a bridge
 (`config/bridge.yaml`) connects these topics between Gazebo and ROS 2. On top of that:
-[localization](#localization) in eight sensor combinations.
+[localization](#localization) in eight sensor combinations and [SLAM](#slam) with slam_toolbox
+and rtabmap.
 
 | ROS topic              | Type                         | Direction    |
 |------------------------|------------------------------|--------------|
@@ -33,7 +34,7 @@ in `docker-compose.yml`). Without an NVIDIA GPU, delete the `runtime: nvidia` li
 
 ```bash
 docker build -t ros2-general-gazebo:jazzy .   # base image, first time only
-docker compose build                          # robots + localization image on top (Dockerfile.robots)
+docker compose build                          # robots, localization, SLAM on top (Dockerfile.robots)
 ./sim.sh                                      # Gazebo window + bridge, default robot
 ./teleop.sh                                   # in a second terminal: drive with the keyboard
 ```
@@ -163,14 +164,49 @@ Camera and lidar odometry correct that, and the IMU's gyro steadies the heading.
 few centimetres from run to run. The `simple` world has almost nothing for the camera or lidar
 to track: use `hall`.
 
+## SLAM
+
+Builds a 2D occupancy map while the robot drives, and keeps the robot located in it: the
+`map -> odom` TF, which corrects the wheel odometry's drift.
+
+| Method              | Tool                         | Sensors                                   |
+|---------------------|------------------------------|-------------------------------------------|
+| `lidar` (default)   | slam_toolbox (online async)  | 2D lidar + wheel odometry                 |
+| `camera`            | rtabmap                      | RGB-D camera + wheel odometry             |
+| `camera_lidar`      | rtabmap                      | RGB-D camera + 2D lidar + wheel odometry  |
+
+```bash
+./sim.sh husky hall               # a world with features: hall, office or warehouse
+./slam.sh                         # second terminal: lidar SLAM and RViz
+./slam.sh camera_lidar            # or another method
+./teleop.sh                       # third terminal: drive until the map is complete
+./slam.sh save                    # maps/<world>.yaml and .pgm, for Nav2 (or: ./slam.sh save <name>)
+```
+
+How it works (`launch/slam.launch.py`):
+
+- `lidar`: slam_toolbox matches each scan against the map built so far and closes loops when
+  it comes back to a known place (`config/slam_toolbox.yaml`).
+- `camera`: rtabmap adds a node with the camera image and depth every 10 cm or 0.1 rad, finds
+  loop closures by visual words, and projects the depth image into the 2D map (up to 8 m).
+- `camera_lidar`: rtabmap as above, but every step of the wheel odometry is corrected by ICP on
+  the scans, loop closures are checked with the scans too, and the map comes from the lidar.
+
+All three take the motion between updates from the wheel odometry (`odom -> base_link`) and
+publish `/map` and `map -> odom`. rtabmap's database is `~/.ros/rtabmap.db`, started afresh each
+run. Lidar SLAM is the most accurate and robust here; camera-only SLAM depends on the wheel
+odometry between its 2 Hz updates and struggles on TurtleBot3, whose camera sits 0.24 m above the
+floor and slips on turns.
+
 ## Layout
 
 ```
 Dockerfile                    base image: osrf/ros:jazzy-desktop + ros_gz + teleop_twist_keyboard
-Dockerfile.robots             extends it: TurtleBot3 model, robot_localization, rtabmap odometry
+Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox
 docker-compose.yml            host network, X11, NVIDIA; mounts this repo at /ros2_general
 launch/sim.launch.py          gz sim (via ros_gz_sim), the robot, its sensor frames, the bridge
 launch/localization.launch.py localization modes (see Localization)
+launch/slam.launch.py         SLAM methods (see SLAM)
 worlds/*.sdf                  simple, hall, office, warehouse (see Worlds)
 robots/*.sdf                  the robots robot:= can pick
 models/sensor_kit             camera, lidar and IMU shared by the robots
@@ -178,6 +214,9 @@ models/<world>                hall, office, warehouse: made by models/generate.p
 scripts/                      wheel odometry covariance, localization scoring, test tours
 config/bridge.yaml            ROS <-> Gazebo topic mapping
 config/localization.rviz      RViz: estimated paths against ground truth
+config/slam_toolbox.yaml      slam_toolbox settings
+config/slam.rviz              RViz: the map as it is built
+maps/                         maps saved with ./slam.sh save
 ```
 
 The repo is mounted into the container, so edits to the worlds, robots, bridge, launch files or

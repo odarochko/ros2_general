@@ -1,0 +1,117 @@
+# RViz for launch/slam.launch.py: the map as it is built, top-down on the map frame.
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Value: true
+      Reference Frame: <Fixed Frame>
+      Cell Size: 1
+      Plane Cell Count: 30
+      Color: 110; 110; 115
+      Alpha: 0.3
+    - Class: rviz_default_plugins/Map
+      Name: map /map
+      Enabled: true
+      Value: true
+      Alpha: 0.9
+      Color Scheme: map
+      Draw Behind: true
+      Topic:
+        Value: /map
+        Depth: 1
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Value: true
+      Show Names: true
+      Show Arrows: true
+      Marker Scale: 1
+      Frames:
+        All Enabled: false
+        map:
+          Value: true
+        odom:
+          Value: true
+        base_link:
+          Value: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: lidar /scan
+      Enabled: true
+      Value: true
+      Size (m): 0.05
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 0; 255; 255
+      Decay Time: 0
+      Topic:
+        Value: /scan
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: rtabmap trajectory
+      Enabled: true
+      Value: true
+      Color: 255; 170; 0
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.04
+      Pose Style: None
+      Topic:
+        Value: /slam/mapPath
+        Depth: 1
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/MarkerArray
+      Name: slam_toolbox pose graph
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /slam_toolbox/graph_visualization
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: camera /camera/image
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /camera/image
+        Depth: 1
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+  Global Options:
+    Fixed Frame: map
+    Background Color: 40; 40; 45
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 40
+      X: 0
+      Y: 0
+      Angle: 0
+      Target Frame: <Fixed Frame>
+      Value: TopDownOrtho (rviz_default_plugins)
+    Saved: ~
+Window Geometry:
+  Width: 1400
+  Height: 900
