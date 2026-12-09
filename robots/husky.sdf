@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Clearpath Husky: 4-wheel skid steer, ~1 m long. Model from Gazebo Fuel (the SubT "COSTAR Husky",
      OpenRobotics, CC-BY 4.0); downloaded on first use and cached in ~/.gz/fuel.
-     Its camera, lidar and IMU are inactive: the world does not load the Sensors system.
+     Its own camera, lidar and IMU are not bridged; localization uses the sensor kit below.
      TF: odom -> base_link -->
 <sdf version="1.9">
   <model name="husky">
@@ -26,6 +26,25 @@
       <tf_topic>/tf</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+
+    <!-- Sensor kit (models/sensor_kit: RGB-D camera, 2D lidar, IMU), on top of the Velodyne arch, clear of the robot body. -->
+    <include merge="true">
+      <uri>model://sensor_kit</uri>
+      <pose relative_to="base_link">0.0012 0 0.755 0 0 0</pose>
+    </include>
+    <joint name="sensor_mount_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>sensor_mount</child>
+    </joint>
+
+    <!-- Ground truth: the true pose of base_link, bridged to /ground_truth/odom to score localization. -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/ground_truth/odom</odom_topic>
+      <tf_topic>/ground_truth/tf</tf_topic>
       <odom_publish_frequency>30</odom_publish_frequency>
     </plugin>
   </model>

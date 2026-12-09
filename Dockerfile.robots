@@ -1,4 +1,4 @@
-# Extra robot models on top of the base image.
+# Robot models and localization tools on top of the base image.
 # Build the base first:  docker build -t ros2-general-gazebo:jazzy .
 FROM ros2-general-gazebo:jazzy
 
@@ -11,3 +11,11 @@ RUN apt-get update && \
 
 # Lets Gazebo resolve model://turtlebot3_* URIs.
 ENV GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share/turtlebot3_gazebo/models
+
+# Localization (launch/localization.launch.py): robot_localization's EKF, and rtabmap's visual
+# (rgbd_odometry) and lidar (icp_odometry) odometry.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ros-jazzy-robot-localization \
+      ros-jazzy-rtabmap-odom && \
+    rm -rf /var/lib/apt/lists/*

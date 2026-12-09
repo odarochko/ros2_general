@@ -1,0 +1,207 @@
+# RViz for launch/localization.launch.py: each mode's estimated path against ground truth.
+# Top-down on the odom frame; every path starts where the robot was when localization started.
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Value: true
+      Reference Frame: <Fixed Frame>
+      Cell Size: 1
+      Plane Cell Count: 30
+      Color: 110; 110; 115
+      Alpha: 0.5
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Value: true
+      Show Names: false
+      Show Arrows: false
+      Marker Scale: 0.5
+    - Class: rviz_default_plugins/Path
+      Name: ground truth
+      Enabled: true
+      Value: true
+      Color: 255; 255; 255
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.05
+      Pose Style: None
+      Topic:
+        Value: /localization/ground_truth/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: wheels
+      Enabled: true
+      Value: true
+      Color: 255; 170; 0
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/wheels/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: camera
+      Enabled: true
+      Value: true
+      Color: 0; 200; 255
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/camera/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: camera_imu
+      Enabled: true
+      Value: true
+      Color: 0; 110; 255
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/camera_imu/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: lidar
+      Enabled: true
+      Value: true
+      Color: 80; 230; 80
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/lidar/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: camera_wheels
+      Enabled: true
+      Value: true
+      Color: 255; 90; 220
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/camera_wheels/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: lidar_wheels
+      Enabled: true
+      Value: true
+      Color: 170; 255; 90
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/lidar_wheels/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: camera_lidar_wheels
+      Enabled: true
+      Value: true
+      Color: 255; 60; 60
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/camera_lidar_wheels/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Path
+      Name: camera_imu_lidar_wheels
+      Enabled: true
+      Value: true
+      Color: 255; 255; 0
+      Alpha: 1
+      Line Style: Billboards
+      Line Width: 0.03
+      Pose Style: None
+      Topic:
+        Value: /localization/camera_imu_lidar_wheels/path
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/LaserScan
+      Name: lidar /scan
+      Enabled: true
+      Value: true
+      Size (m): 0.04
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 0; 255; 255
+      Decay Time: 0
+      Topic:
+        Value: /scan
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: camera /camera/image
+      Enabled: true
+      Value: true
+      Topic:
+        Value: /camera/image
+        Depth: 1
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+  Global Options:
+    Fixed Frame: odom
+    Background Color: 40; 40; 45
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 80
+      X: 1.5
+      Y: 1
+      Angle: 0
+      Target Frame: <Fixed Frame>
+      Value: TopDownOrtho (rviz_default_plugins)
+    Saved: ~
+Window Geometry:
+  Width: 1400
+  Height: 900
