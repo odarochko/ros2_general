@@ -1,7 +1,7 @@
 """Gazebo + ROS 2 bridge, with a robot spawned into the world.
 
 Run inside the container:
-  ros2 launch launch/sim.launch.py [robot:=husky] [world:=depot] [x:=0 y:=0 z:=0 yaw:=0] [gz_args:=-s]
+  ros2 launch launch/sim.launch.py [robot:=husky] [world:=hall] [x:=0 y:=0 z:=0 yaw:=0] [gz_args:=-s]
 """
 import math
 import xml.etree.ElementTree as ET

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Localize the robot that ./sim.sh is running (start the sim with world:=hall: camera and lidar
-# odometry need its features). Opens RViz and logs each mode's error against ground truth.
+# Localize the robot that ./sim.sh is running (in hall, office or warehouse: camera and lidar
+# odometry need their features). Opens RViz and logs each mode's error against ground truth.
 # Usage: ./localize.sh [modes] [extra launch args...]
 #   modes: all (default), or comma-separated: camera, camera_imu, lidar, wheels, camera_wheels,
 #          lidar_wheels, camera_lidar_wheels, camera_imu_lidar_wheels

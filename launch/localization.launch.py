@@ -1,6 +1,6 @@
 """Localization with ROS 2 tools, for the robot ./sim.sh started, in one or more modes at once.
 
-Run inside the container (camera and lidar need a world with features: world:=hall):
+Run inside the container (camera and lidar need a world with features: hall, office or warehouse):
   ros2 launch launch/localization.launch.py [modes:=all|<mode>[,<mode>...]] [rviz:=true] [eval:=true]
 
 A mode is the sensors it fuses, joined by '_' (any combination of camera, imu, lidar, wheels).
