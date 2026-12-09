@@ -44,7 +44,7 @@
         </material>
       </visual>
       <collision name="collision">
-        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+        <geometry><sphere><radius>0.4</radius></sphere></geometry>
       </collision>
     </link>
 
@@ -66,7 +66,7 @@
         </material>
       </visual>
       <collision name="collision">
-        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+        <geometry><sphere><radius>0.4</radius></sphere></geometry>
       </collision>
     </link>
 
@@ -97,6 +97,7 @@
       </visual>
       <collision name="collision">
         <geometry><sphere><radius>0.2</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface>
       </collision>
     </link>
 
