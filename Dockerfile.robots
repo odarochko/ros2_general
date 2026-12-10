@@ -46,3 +46,12 @@ RUN JOBS=${ORBSLAM3_JOBS} bash /tmp/orbslam3/install.sh && \
     colcon --log-base /tmp/orbslam3/log build --base-paths /tmp/orbslam3/orbslam3_ros \
       --build-base /tmp/orbslam3/build --install-base /opt/orbslam3/ws/install && \
     rm -rf /tmp/orbslam3
+
+# DPVO (slam.launch.py method:=dpvo): PyTorch with CUDA and DPVO, installed by
+# dpvo/install.sh; its node, dpvo/dpvo_node.py, runs from the mounted repo. DPVO_CUDA_ARCH is the
+# GPU's compute capability (8.9: RTX 40xx). Adds about 6 GB to the image.
+ARG DPVO_CUDA_ARCH=8.9
+ARG DPVO_JOBS=4
+COPY dpvo/install.sh /tmp/dpvo_install.sh
+RUN CUDA_ARCH=${DPVO_CUDA_ARCH} JOBS=${DPVO_JOBS} bash /tmp/dpvo_install.sh && \
+    rm /tmp/dpvo_install.sh

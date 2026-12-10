@@ -28,7 +28,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SLAM_METHODS = ['lidar', 'camera', 'camera_lidar']  # and orbslam3, if asked for
+SLAM_METHODS = ['lidar', 'camera', 'camera_lidar']  # and orbslam3, dpvo, if asked for
+NO_GRID = {'orbslam3', 'dpvo'}  # SLAM methods that build no occupancy grid: no map to save
 MODES = ['camera', 'camera_imu', 'lidar', 'wheels', 'camera_wheels', 'lidar_wheels',
          'camera_lidar_wheels', 'camera_imu_lidar_wheels']
 ENV = dict(os.environ, GZ_PARTITION=f'experiment_{os.getpid()}', PYTHONUNBUFFERED='1')
@@ -164,7 +165,7 @@ def main():
                     ['ros2', 'launch', 'launch/slam.launch.py', f'method:={method}', 'rviz:=false'],
                     ['--tf', 'slam=map:base_link'], out, args_robot,
                     rviz_config=str(ROOT / 'config' / 'slam.rviz'),
-                    map_out=None if method == 'orbslam3' else out / 'data' / name)  # no grid
+                    map_out=None if method in NO_GRID else out / 'data' / name)
     (out / 'experiment.txt').write_text(
         f'kind: {args.kind}\nworld: {args.world}\nrobots: {",".join(robots_all)}\n'
         + (f'methods: {",".join(methods_all)}\n' if args.kind == 'slam' else '')

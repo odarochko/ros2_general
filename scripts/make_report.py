@@ -31,7 +31,7 @@ from PIL import Image  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 MODES = ['camera', 'camera_imu', 'lidar', 'wheels', 'camera_wheels', 'lidar_wheels',
          'camera_lidar_wheels', 'camera_imu_lidar_wheels']
-SLAM_METHODS = ['lidar', 'camera', 'camera_lidar', 'orbslam3']
+SLAM_METHODS = ['lidar', 'camera', 'camera_lidar', 'orbslam3', 'dpvo']
 
 # Colours (the dataviz reference palette): one series colour against a grey truth.
 TEXT, TEXT_2, GRID = '#191919', '#666666', '#e4e4e4'

@@ -1,16 +1,19 @@
 """SLAM for the robot ./sim.sh started: builds a 2D occupancy map on /map and publishes map -> odom.
 
 Run inside the container (SLAM needs a world with features: hall, office or warehouse):
-  ros2 launch launch/slam.launch.py [method:=lidar|camera|camera_lidar|orbslam3] [rviz:=true]
+  ros2 launch launch/slam.launch.py [method:=lidar|camera|camera_lidar|orbslam3|dpvo]
+                                          [rviz:=true]
 
   lidar         slam_toolbox: 2D lidar scan matching with loop closure (the usual choice for Nav2)
   camera        rtabmap: RGB-D visual SLAM; the map's obstacles come from the depth image
   camera_lidar  rtabmap: RGB-D visual loop closure, links refined and map built from the lidar
   orbslam3      ORB-SLAM3: RGB-D visual SLAM (orbslam3/); no occupancy grid, the pose only
+  dpvo          DPVO: learned monocular visual odometry on the GPU, scaled by the depth image,
+                checked against wheel odometry (dpvo/); no occupancy grid, the pose only
 
 Every method publishes map -> odom, correcting the drift of Gazebo's wheel odometry
 (odom -> base_link); slam_toolbox and rtabmap also take the motion between their updates from it,
-ORB-SLAM3 tracks every image by itself.
+ORB-SLAM3 and DPVO track every image by themselves.
 Save the map for Nav2 with ./slam.sh save (nav2_map_server map_saver_cli).
 """
 from pathlib import Path
@@ -23,9 +26,14 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 ROOT = Path(__file__).resolve().parent.parent
-METHODS = ['lidar', 'camera', 'camera_lidar', 'orbslam3']
+METHODS = ['lidar', 'camera', 'camera_lidar', 'orbslam3', 'dpvo']
 # Built into the image by orbslam3/install.sh and colcon (Dockerfile.robots).
 ORBSLAM3_NODE = Path('/opt/orbslam3/ws/install/orbslam3_ros/lib/orbslam3_ros/rgbd_slam')
+# DPVO and its network are installed into the image by dpvo/install.sh; the node runs from here.
+DPVO_NETWORK = Path('/opt/dpvo/models/dpvo.pth')
+DPVO_NODE = ROOT / 'dpvo' / 'dpvo_node.py'
+CAMERA_TOPICS = [('rgb/image', '/camera/image'), ('depth/image', '/camera/depth_image'),
+                 ('rgb/camera_info', '/camera/camera_info')]
 
 RTABMAP = {  # rtabmap's own settings are strings
     'frame_id': 'base_link',
@@ -85,10 +93,14 @@ def setup(context):
                                'build) and recreate the container (docker compose up -d)')
         actions.append(Node(
             executable=str(ORBSLAM3_NODE), name='orbslam3', namespace='slam',
-            parameters=[{'use_sim_time': True}],
-            remappings=[('rgb/image', '/camera/image'), ('depth/image', '/camera/depth_image'),
-                        ('rgb/camera_info', '/camera/camera_info')],
-            output='screen'))
+            parameters=[{'use_sim_time': True}], remappings=CAMERA_TOPICS, output='screen'))
+    elif method == 'dpvo':
+        if not DPVO_NETWORK.exists():
+            raise RuntimeError(f'{DPVO_NETWORK} not found: rebuild the image (docker compose '
+                               'build) and recreate the container (docker compose up -d)')
+        actions.append(Node(
+            executable=str(DPVO_NODE), name='dpvo', namespace='slam',
+            parameters=[{'use_sim_time': True}], remappings=CAMERA_TOPICS, output='screen'))
     else:
         actions.append(Node(
             package='rtabmap_slam', executable='rtabmap', namespace='slam',

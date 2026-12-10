@@ -6,6 +6,7 @@
 #   method: lidar (default, slam_toolbox), camera (rtabmap, RGB-D camera),
 #           camera_lidar (rtabmap, RGB-D camera and lidar)
 #           orbslam3 (ORB-SLAM3, RGB-D camera; no map to save, the pose only)
+#           dpvo (DPVO, camera, scaled by depth; GPU; no map to save, the pose only)
 # Examples:
 #   ./slam.sh
 #   ./slam.sh camera_lidar rviz:=false

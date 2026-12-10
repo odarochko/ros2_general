@@ -175,6 +175,7 @@ Builds a 2D occupancy map while the robot drives, and keeps the robot located in
 | `camera`            | rtabmap                      | RGB-D camera + wheel odometry             |
 | `camera_lidar`      | rtabmap                      | RGB-D camera + 2D lidar + wheel odometry  |
 | `orbslam3`          | ORB-SLAM3 (RGB-D)            | RGB-D camera; no map, the pose only       |
+| `dpvo`              | DPVO (learned, GPU)          | camera, depth for scale; no map           |
 
 ```bash
 ./sim.sh husky hall               # a world with features: hall, office or warehouse
@@ -197,9 +198,26 @@ How it works (`launch/slam.launch.py`):
   builds no occupancy grid, so there is nothing to `./slam.sh save` for Nav2. It is compiled from
   source into the image (`orbslam3/install.sh`), which adds about 5 minutes to the first
   `docker compose build`.
+- `dpvo`: [DPVO](https://github.com/princeton-vl/DPVO) follows small image patches with a trained
+  network and bundle adjustment on the GPU. It is monocular, so its trajectory has no scale (and
+  the scale drifts), and it starts poorly: only once the image moves enough, often on a turn,
+  which shows little depth. `dpvo/dpvo_node.py` therefore leaves the robot on wheel odometry until
+  DPVO has run 15 keyframes, anchors DPVO there at the pose odometry gave, and from then on scales
+  each step between DPVO's keyframes to metres by the depth image (the median ratio of measured to
+  DPVO's depth over the keyframes' patches). DPVO sometimes loses its heading on a turn on the
+  spot, so the node checks it against the wheel odometry over the last 2 s and, if they disagree,
+  restarts it and goes on with odometry meanwhile. It tracks every 2nd image: DPVO is trained on
+  more motion between images than a slow robot at 15 Hz gives. DPV-SLAM's loop closure is off
+  (the node's `loop_closure` parameter): here it moved the pose more than it corrected. On the
+  hall tour (Husky, replayed offline) most runs stay within 4 to 6 cm on average, but about one in
+  four drifts to 0.5 to 1 m; DPVO's results vary from run to run. Like ORB-SLAM3 it builds no
+  occupancy grid. It needs an NVIDIA GPU; `dpvo/install.sh` puts PyTorch
+  with CUDA, DPVO and its network into the image (about 6 GB), for the GPU in `DPVO_CUDA_ARCH`
+  (8.9, RTX 40xx, by default: `docker compose build --build-arg DPVO_CUDA_ARCH=8.6` for an
+  RTX 30xx).
 
 slam_toolbox and rtabmap take the motion between updates from the wheel odometry
-(`odom -> base_link`) and publish `/map`; all four publish `map -> odom`. rtabmap's database is `~/.ros/rtabmap.db`, started afresh each
+(`odom -> base_link`) and publish `/map`; all five publish `map -> odom`. rtabmap's database is `~/.ros/rtabmap.db`, started afresh each
 run. Lidar SLAM is the most accurate and robust here; camera-only SLAM depends on the wheel
 odometry between its 2 Hz updates and struggles on TurtleBot3, whose camera sits 0.24 m above the
 floor and slips on turns.
@@ -209,12 +227,13 @@ floor and slips on turns.
 ```
 Dockerfile                    base image: osrf/ros:jazzy-desktop + ros_gz + teleop_twist_keyboard
 Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox, Nav2,
-                              ORB-SLAM3
+                              ORB-SLAM3, DPVO
 docker-compose.yml            host network, X11, NVIDIA; mounts this repo at /ros2_general
 launch/sim.launch.py          gz sim (via ros_gz_sim), the robot, its sensor frames, the bridge
 launch/localization.launch.py localization modes (see Localization)
 launch/slam.launch.py         SLAM methods (see SLAM)
 orbslam3/                     ORB-SLAM3: build script and its ROS 2 node
+dpvo/                         DPVO: install script and its ROS 2 node
 worlds/*.sdf                  simple, hall, office, warehouse (see Worlds)
 robots/*.sdf                  the robots robot:= can pick
 models/sensor_kit             camera, lidar and IMU shared by the robots

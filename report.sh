@@ -3,7 +3,7 @@
 # Usage: ./report.sh localization|slam [robots] [world] [methods:=a,b] [media:=false] [keep:=true]
 #   robots: comma-separated, default husky (e.g. husky,jackal,turtlebot3,simple_ugv)
 #   world:  hall (default), office or warehouse
-#   methods (slam): lidar,camera,camera_lidar (default); also orbslam3
+#   methods (slam): lidar,camera,camera_lidar (default); also orbslam3, dpvo
 #   media:  film the first robot's runs (default true)
 #   keep:   add these runs to the existing report instead of replacing it
 # Output: reports/<kind>_<world>/README.md, figures/, media/, data/ (the recorded poses).
