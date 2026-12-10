@@ -208,7 +208,10 @@ def error_figure(path, series, ylabel='position error (m)'):
     for ax, (name, t, err) in zip(axes.flat, series):
         ax.plot(t, err, color=ESTIMATE, lw=1.3)
         ax.set_title(name, fontsize=9, loc='left')
-        ax.set_ylim(bottom=0)
+    # Only after every series is drawn: a limit set earlier stops autoscaling, freezing the
+    # shared scale at the first panel's range and cutting the larger errors off.
+    axes[0, 0].set_ylim(0, 1.05 * max((float(np.max(e)) for _, _, e in series if len(e)),
+                                      default=1.0))
     for ax in axes[:, 0]:
         ax.set_ylabel(ylabel)
     for ax in axes[-1, :]:
@@ -255,7 +258,10 @@ def table(header, rows):
 
 def media_section(out, run):
     media = out / 'media'
-    found = [p for p in sorted(media.glob(f'{run}_*')) if p.suffix in ('.gif', '.png', '.webp')]
+    # <run>_gazebo.webp, <run>_rviz.webp: one word after the run's name, so husky__camera does
+    # not also take husky__camera_lidar's.
+    found = [p for p in sorted(media.glob(f'{run}_*'))
+             if p.suffix in ('.gif', '.png', '.webp') and '_' not in p.stem[len(run) + 1:]]
     if not found:
         return ''
     cells = ' '.join(f'<img src="media/{p.name}" width="49%">' for p in found)
@@ -327,10 +333,10 @@ def main():
                     continue
                 data = load_csv(run.with_suffix('.csv'))
                 truth = data['ground_truth']
-                if 'slam' not in data:
+                t, pos, head = errors(data['slam'], truth) if 'slam' in data else (None, [], None)
+                if not len(pos):  # no estimate during the tour (the method failed)
                     rows.append([f'`{method}`'] + ['no estimate'] + [''] * 5)
                     continue
-                t, pos, head = errors(data['slam'], truth)
                 s = stats(t, pos, head)
                 acc = map_accuracy(run.with_suffix('.yaml'), layout) \
                     if run.with_suffix('.yaml').exists() else {}
