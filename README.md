@@ -5,8 +5,8 @@ Simple Gazebo simulation with ROS 2, in Docker: ROS 2 Jazzy + Gazebo Harmonic.
 The launch file spawns a robot (see [Robots](#robots)) into a world (see [Worlds](#worlds)).
 Every robot is driven by `/cmd_vel` and carries the same sensor kit, and a bridge
 (`config/bridge.yaml`) connects these topics between Gazebo and ROS 2. On top of that:
-[localization](#localization) in eight sensor combinations and [SLAM](#slam) with slam_toolbox
-and rtabmap.
+[localization](#localization) in eight sensor combinations, [SLAM](#slam) with slam_toolbox and
+rtabmap, and navigation with Nav2.
 
 | ROS topic              | Type                         | Direction    |
 |------------------------|------------------------------|--------------|
@@ -34,7 +34,7 @@ in `docker-compose.yml`). Without an NVIDIA GPU, delete the `runtime: nvidia` li
 
 ```bash
 docker build -t ros2-general-gazebo:jazzy .   # base image, first time only
-docker compose build                          # robots, localization, SLAM on top (Dockerfile.robots)
+docker compose build                          # robots, localization, SLAM, Nav2 on top (Dockerfile.robots)
 ./sim.sh                                      # Gazebo window + bridge, default robot
 ./teleop.sh                                   # in a second terminal: drive with the keyboard
 ```
@@ -202,7 +202,7 @@ floor and slips on turns.
 
 ```
 Dockerfile                    base image: osrf/ros:jazzy-desktop + ros_gz + teleop_twist_keyboard
-Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox
+Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox, Nav2
 docker-compose.yml            host network, X11, NVIDIA; mounts this repo at /ros2_general
 launch/sim.launch.py          gz sim (via ros_gz_sim), the robot, its sensor frames, the bridge
 launch/localization.launch.py localization modes (see Localization)

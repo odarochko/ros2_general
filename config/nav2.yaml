@@ -1,0 +1,74 @@
+# Nav2 settings for launch/nav2.launch.py. Nav2's own defaults
+# (nav2_bringup/params/nav2_params.yaml) are the base; 'common' is merged over them for every
+# robot, then the robot's entry below sets its footprint and speeds.
+
+common:
+  amcl:
+    ros__parameters:
+      base_frame_id: base_link       # every robot's base frame (launch/sim.launch.py)
+      laser_max_range: 25.0          # the sensor kit's lidar
+      set_initial_pose: true         # at x:=, y:=, yaw:= (the spawn pose; map frame = world frame)
+  collision_monitor:
+    ros__parameters:
+      base_frame_id: base_link
+  controller_server:
+    ros__parameters:
+      FollowPath:
+        CostCritic:
+          consider_footprint: true   # check the whole footprint, not just a circle around it
+  local_costmap:
+    local_costmap:
+      ros__parameters:
+        width: 6                     # room for the 2 m simple_ugv
+        height: 6
+        # The default voxel layer stops at 0.8 m; the lidar is higher on most robots.
+        plugins: [obstacle_layer, inflation_layer]
+        obstacle_layer:
+          plugin: nav2_costmap_2d::ObstacleLayer
+          enabled: true
+          observation_sources: scan
+          scan:
+            topic: /scan
+            data_type: LaserScan
+            clearing: true
+            marking: true
+            max_obstacle_height: 2.0
+            raytrace_max_range: 6.0
+            obstacle_max_range: 5.0
+  global_costmap:
+    global_costmap:
+      ros__parameters:
+        obstacle_layer:
+          scan:
+            raytrace_max_range: 6.0
+            obstacle_max_range: 5.0
+
+# footprint: polygon [[x, y], ...] in base_link (m), or radius: circle around base_link (m).
+# max_speed (m/s) and max_turn (rad/s) cap the controller; inflation_radius (m) is how far from
+# obstacles paths keep (cost falls off up to it).
+robots:
+  simple_ugv:   # base_link is the wheel axle; the body reaches 1.5 m ahead of it
+    footprint: [[1.55, 0.75], [1.55, -0.75], [-0.55, -0.75], [-0.55, 0.75]]
+    max_speed: 0.6
+    max_turn: 0.8
+    inflation_radius: 1.8
+  husky:
+    footprint: [[0.5, 0.35], [0.5, -0.35], [-0.5, -0.35], [-0.5, 0.35]]
+    max_speed: 0.6
+    max_turn: 1.0
+    inflation_radius: 0.9
+  jackal:
+    footprint: [[0.25, 0.22], [0.25, -0.22], [-0.25, -0.22], [-0.25, 0.22]]
+    max_speed: 0.6
+    max_turn: 1.2
+    inflation_radius: 0.6
+  turtlebot3:   # Burger; its real top speed is 0.22 m/s
+    radius: 0.11
+    max_speed: 0.22
+    max_turn: 1.5
+    inflation_radius: 0.45
+  default:      # any other robot (robot:= a path to an .sdf file)
+    radius: 0.4
+    max_speed: 0.5
+    max_turn: 1.0
+    inflation_radius: 0.8

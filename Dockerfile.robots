@@ -21,8 +21,11 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # SLAM (launch/slam.launch.py): slam_toolbox (lidar) and rtabmap (RGB-D camera).
+# Navigation (launch/nav2.launch.py): Nav2 and its bringup launch files.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       ros-jazzy-slam-toolbox \
-      ros-jazzy-rtabmap-slam && \
+      ros-jazzy-rtabmap-slam \
+      ros-jazzy-navigation2 \
+      ros-jazzy-nav2-bringup && \
     rm -rf /var/lib/apt/lists/*
