@@ -211,7 +211,7 @@ worlds/*.sdf                  simple, hall, office, warehouse (see Worlds)
 robots/*.sdf                  the robots robot:= can pick
 models/sensor_kit             camera, lidar and IMU shared by the robots
 models/<world>                hall, office, warehouse: made by models/generate.py (edit, re-run it)
-scripts/                      wheel odometry covariance, localization scoring, test tours
+scripts/                      wheel odometry covariance, localization scoring, test tours, pictures
 config/bridge.yaml            ROS <-> Gazebo topic mapping
 config/localization.rviz      RViz: estimated paths against ground truth
 config/slam_toolbox.yaml      slam_toolbox settings

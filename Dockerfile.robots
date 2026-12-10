@@ -30,6 +30,12 @@ RUN apt-get update && \
       ros-jazzy-nav2-bringup && \
     rm -rf /var/lib/apt/lists/*
 
+# Reports (scripts/make_report.py, rviz_capture.py): a virtual display to screenshot RViz on.
+# matplotlib, numpy and PIL come with the base image.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends xvfb && \
+    rm -rf /var/lib/apt/lists/*
+
 # ORB-SLAM3 (slam.launch.py method:=orbslam3), built from source by orbslam3/install.sh, and its
 # ROS 2 node (orbslam3/orbslam3_ros). Compiling takes a while: ORBSLAM3_JOBS sets the parallel
 # jobs (each needs ~2 GB of RAM).
