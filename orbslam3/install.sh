@@ -43,4 +43,9 @@ tar -xzf Vocabulary/ORBvoc.txt.tar.gz -C Vocabulary
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PREFIX"
 cmake --build build --target ORB_SLAM3 -j"$JOBS"
 rm -rf build Thirdparty/*/build .git
+# Register the libraries with the loader: a program's RUNPATH covers only its own dependencies, not
+# those of the libraries it loads (libpango_display needs libpango_windowing, for one).
+printf '%s\n' "$PREFIX/lib" "$SRC/lib" "$SRC/Thirdparty/DBoW2/lib" "$SRC/Thirdparty/g2o/lib" \
+  > /etc/ld.so.conf.d/orbslam3.conf
+ldconfig
 echo "ORB-SLAM3 built: $SRC/lib/libORB_SLAM3.so"

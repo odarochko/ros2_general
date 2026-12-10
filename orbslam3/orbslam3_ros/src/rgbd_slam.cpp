@@ -11,7 +11,9 @@
 
 #include <cmath>
 #include <fstream>
+#include <iomanip>
 #include <memory>
+#include <sstream>
 #include <string>
 
 #include <cv_bridge/cv_bridge.hpp>
@@ -49,6 +51,14 @@ struct Pose2 {
 Pose2 to_2d(const Sophus::SE3f & T) {
   const Eigen::Matrix3f R = T.rotationMatrix();
   return {T.translation().x(), T.translation().y(), std::atan2(R(1, 0), R(0, 0))};
+}
+
+// A number as ORB-SLAM3's settings need a real one: with a decimal point even when whole, as
+// OpenCV reads "320" as an integer and ORB-SLAM3 then refuses it.
+std::string real(double v) {
+  std::ostringstream s;
+  s << std::fixed << std::setprecision(6) << v;
+  return s.str();
 }
 
 Sophus::SE3f to_sophus(const geometry_msgs::msg::Transform & t) {
@@ -95,13 +105,13 @@ private:
     f << "%YAML:1.0\n"
       << "File.version: \"1.0\"\n"
       << "Camera.type: \"PinHole\"\n"
-      << "Camera1.fx: " << info.k[0] << "\nCamera1.fy: " << info.k[4] << "\n"
-      << "Camera1.cx: " << info.k[2] << "\nCamera1.cy: " << info.k[5] << "\n"
+      << "Camera1.fx: " << real(info.k[0]) << "\nCamera1.fy: " << real(info.k[4]) << "\n"
+      << "Camera1.cx: " << real(info.k[2]) << "\nCamera1.cy: " << real(info.k[5]) << "\n"
       << "Camera1.k1: 0.0\nCamera1.k2: 0.0\nCamera1.p1: 0.0\nCamera1.p2: 0.0\n"
       << "Camera.width: " << info.width << "\nCamera.height: " << info.height << "\n"
       << "Camera.fps: 15\nCamera.RGB: 1\n"
       // Points within ThDepth * b are "close" and triangulated from one frame.
-      << "Stereo.b: 0.1\nStereo.ThDepth: " << max_depth_ / 0.1 << "\n"
+      << "Stereo.b: 0.1\nStereo.ThDepth: " << real(max_depth_ / 0.1) << "\n"
       << "RGBD.DepthMapFactor: 1.0\n"
       << "ORBextractor.nFeatures: " << features_ << "\n"
       << "ORBextractor.scaleFactor: 1.2\nORBextractor.nLevels: 8\n"

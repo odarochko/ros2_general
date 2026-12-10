@@ -174,6 +174,7 @@ Builds a 2D occupancy map while the robot drives, and keeps the robot located in
 | `lidar` (default)   | slam_toolbox (online async)  | 2D lidar + wheel odometry                 |
 | `camera`            | rtabmap                      | RGB-D camera + wheel odometry             |
 | `camera_lidar`      | rtabmap                      | RGB-D camera + 2D lidar + wheel odometry  |
+| `orbslam3`          | ORB-SLAM3 (RGB-D)            | RGB-D camera; no map, the pose only       |
 
 ```bash
 ./sim.sh husky hall               # a world with features: hall, office or warehouse
@@ -191,9 +192,14 @@ How it works (`launch/slam.launch.py`):
   loop closures by visual words, and projects the depth image into the 2D map (up to 8 m).
 - `camera_lidar`: rtabmap as above, but every step of the wheel odometry is corrected by ICP on
   the scans, loop closures are checked with the scans too, and the map comes from the lidar.
+- `orbslam3`: ORB-SLAM3 tracks ORB features in every camera image by itself, keeps a sparse map
+  of them and closes loops by visual words (`orbslam3/orbslam3_ros`, a ROS 2 node around it). It
+  builds no occupancy grid, so there is nothing to `./slam.sh save` for Nav2. It is compiled from
+  source into the image (`orbslam3/install.sh`), which adds about 5 minutes to the first
+  `docker compose build`.
 
-All three take the motion between updates from the wheel odometry (`odom -> base_link`) and
-publish `/map` and `map -> odom`. rtabmap's database is `~/.ros/rtabmap.db`, started afresh each
+slam_toolbox and rtabmap take the motion between updates from the wheel odometry
+(`odom -> base_link`) and publish `/map`; all four publish `map -> odom`. rtabmap's database is `~/.ros/rtabmap.db`, started afresh each
 run. Lidar SLAM is the most accurate and robust here; camera-only SLAM depends on the wheel
 odometry between its 2 Hz updates and struggles on TurtleBot3, whose camera sits 0.24 m above the
 floor and slips on turns.
@@ -202,11 +208,13 @@ floor and slips on turns.
 
 ```
 Dockerfile                    base image: osrf/ros:jazzy-desktop + ros_gz + teleop_twist_keyboard
-Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox, Nav2
+Dockerfile.robots             extends it: TurtleBot3, robot_localization, rtabmap, slam_toolbox, Nav2,
+                              ORB-SLAM3
 docker-compose.yml            host network, X11, NVIDIA; mounts this repo at /ros2_general
 launch/sim.launch.py          gz sim (via ros_gz_sim), the robot, its sensor frames, the bridge
 launch/localization.launch.py localization modes (see Localization)
 launch/slam.launch.py         SLAM methods (see SLAM)
+orbslam3/                     ORB-SLAM3: build script and its ROS 2 node
 worlds/*.sdf                  simple, hall, office, warehouse (see Worlds)
 robots/*.sdf                  the robots robot:= can pick
 models/sensor_kit             camera, lidar and IMU shared by the robots

@@ -164,7 +164,7 @@ def main():
                     ['ros2', 'launch', 'launch/slam.launch.py', f'method:={method}', 'rviz:=false'],
                     ['--tf', 'slam=map:base_link'], out, args_robot,
                     rviz_config=str(ROOT / 'config' / 'slam.rviz'),
-                    map_out=out / 'data' / name)
+                    map_out=None if method == 'orbslam3' else out / 'data' / name)  # no grid
     (out / 'experiment.txt').write_text(
         f'kind: {args.kind}\nworld: {args.world}\nrobots: {",".join(robots_all)}\n'
         + (f'methods: {",".join(methods_all)}\n' if args.kind == 'slam' else '')
