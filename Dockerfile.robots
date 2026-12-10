@@ -29,3 +29,14 @@ RUN apt-get update && \
       ros-jazzy-navigation2 \
       ros-jazzy-nav2-bringup && \
     rm -rf /var/lib/apt/lists/*
+
+# ORB-SLAM3 (slam.launch.py method:=orbslam3), built from source by orbslam3/install.sh, and its
+# ROS 2 node (orbslam3/orbslam3_ros). Compiling takes a while: ORBSLAM3_JOBS sets the parallel
+# jobs (each needs ~2 GB of RAM).
+ARG ORBSLAM3_JOBS=4
+COPY orbslam3 /tmp/orbslam3
+RUN JOBS=${ORBSLAM3_JOBS} bash /tmp/orbslam3/install.sh && \
+    . /opt/ros/jazzy/setup.sh && \
+    colcon --log-base /tmp/orbslam3/log build --base-paths /tmp/orbslam3/orbslam3_ros \
+      --build-base /tmp/orbslam3/build --install-base /opt/orbslam3/ws/install && \
+    rm -rf /tmp/orbslam3
